@@ -104,3 +104,15 @@ views/                  # Pantallas: Dashboard y Predicción
 data/                   # Datos agregados para el dashboard
 scripts/                # Generación de los datos agregados
 ```
+
+## Flujo de trabajo con git
+
+Cada etapa se desarrolló en su propia rama, creada a partir de la
+anterior, y se revisó con un Pull Request hacia `main`:
+
+`feature/dashboard` → `feature/prediccion` → `feature/ajustes-auditoria`
+
+Al terminar y auditar el proyecto, la última rama se unió a `main`
+(merge). Así `main` tiene la **versión final y probada**, que es la que ve
+cualquiera que abra el repositorio o lo clone, y las ramas y los Pull
+Requests se conservan como historial de cada etapa.
