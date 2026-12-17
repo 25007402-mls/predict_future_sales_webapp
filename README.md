@@ -25,6 +25,21 @@ streamlit run app.py                 # http://localhost:8501
   entorno `SALES_API_URL` (por defecto `http://127.0.0.1:8000`).
 - El Dashboard funciona sin el API; la Predicción lo necesita corriendo.
 
+## Dashboard
+
+- **Filtros** (fila superior): tienda y categoría de producto (selección
+  múltiple) y rango de meses.
+- **KPIs**: unidades vendidas, ingresos, ventas mensuales promedio, y la
+  tienda y el producto con más ventas. Con filtros activos, cada KPI
+  muestra su variación porcentual contra el total.
+- **Gráficas**: evolución mensual, ventas por tienda, ventas por
+  categoría, top 10 productos, heatmap tienda x mes y estacionalidad
+  (unidades e ingresos en dos paneles, sin doble eje Y).
+- **Tabla desplegable** con los datos filtrados por mes, tienda y
+  categoría.
+- Tema claro u oscuro (menú ⋮ > Settings); las gráficas cambian de
+  paleta según el tema.
+
 ## Datos
 
 `sales_train.csv` (~95 MB) supera el límite de GitHub y no se sube.
