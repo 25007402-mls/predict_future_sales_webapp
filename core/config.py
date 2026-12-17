@@ -43,6 +43,21 @@ MESES = [
     "agosto", "septiembre", "octubre", "noviembre", "diciembre",
 ]
 
+
+def nombre_mes(mes: int, corto: bool = True) -> str:
+    """Nombre del mes consecutivo (0 = enero 2013).
+
+    Args:
+        mes: date_block_num.
+        corto: True -> "ene 2013"; False -> "enero 2013".
+
+    Returns:
+        Texto con el mes y el año.
+    """
+    nombre = MESES[mes % 12]
+    return f"{nombre[:3] if corto else nombre} {2013 + mes // 12}"
+
+
 # ---------------------------------------------------------- predicción
 # Código explícito para "No disponible" en las listas: usar None en
 # st.selectbox se confunde con "sin selección". Se envía al API como null.

@@ -3,7 +3,7 @@
 import pandas as pd  # tablas de datos
 import streamlit as st  # framework de la web app
 
-from services.data import nombre_mes
+from core.config import nombre_mes
 
 
 def filtros_dashboard(

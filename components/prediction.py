@@ -18,8 +18,8 @@ from core.config import (
     TEXTO_NA,
     VERDE,
     VERDE_OSCURO,
+    nombre_mes,
 )
-from services.data import nombre_mes, productos_del_grupo
 
 
 # ------------------------------------------------------------ utilidades
@@ -93,7 +93,11 @@ def selector_grupo(
 
 
 def selector_producto(
-    prefijo: str, grupo: str, tipico: int, etiqueta: bool
+    prefijo: str,
+    grupo: str,
+    productos: pd.Series,
+    tipico: int,
+    etiqueta: bool,
 ) -> int | None:
     """Lista con búsqueda de los productos del grupo, más "No disponible".
 
@@ -101,10 +105,16 @@ def selector_producto(
     producto típico de ese grupo, así nunca queda un producto de otra
     categoría (validación de coherencia).
 
+    Args:
+        prefijo: Inicio de la llave ("uno" o "par1", "par2"...).
+        grupo: Grupo de categoría elegido.
+        productos: item_id -> etiqueta de los productos del grupo.
+        tipico: item_id inicial.
+        etiqueta: False para ocultar el título.
+
     Returns:
         item_id elegido, o None si se eligió "No disponible".
     """
-    productos = productos_del_grupo(grupo).set_index("item_id")["etiqueta"]
     llave = f"{prefijo}_producto_{grupo}"
     _valor_inicial(llave, tipico)
     elegido = st.selectbox(
@@ -183,8 +193,14 @@ def modal_varios(tabla: pd.DataFrame) -> None:
     st.dataframe(
         tabla, hide_index=True, width="stretch",
         column_config={
+            "Par": st.column_config.TextColumn(width="small"),
+            "Tienda": st.column_config.TextColumn(width="medium"),
+            "Producto": st.column_config.TextColumn(width="medium"),
             "Predicción (unidades)": st.column_config.NumberColumn(
-                format="%.2f"
+                format="%.2f", width="small"
             ),
+            "Fecha": st.column_config.TextColumn(width="small"),
+            "UUID": st.column_config.TextColumn(width="medium"),
+            "Error": st.column_config.TextColumn(width="small"),
         },
     )

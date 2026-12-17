@@ -34,7 +34,7 @@ def mostrar_kpis(
     """
 
     def variacion(clave: str) -> str | None:
-        # (filtrado - total) / total, p. ej. "-82.4 % vs. total"
+        """(filtrado - total) / total, p. ej. "-82.4 % vs. total"."""
         if not referencia or not referencia[clave]:
             return None
         cambio = (filtrado[clave] - referencia[clave]) / referencia[clave]

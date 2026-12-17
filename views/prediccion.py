@@ -21,6 +21,11 @@ from services import data
 from services.api import ErrorAPI, predecir_uno, predecir_varios
 
 
+def _productos(grupo: str) -> pd.Series:
+    """item_id -> etiqueta de los productos de un grupo de categoría."""
+    return data.productos_del_grupo(grupo).set_index("item_id")["etiqueta"]
+
+
 def _nombre_producto(producto: int | None) -> str:
     """Etiqueta del producto o el texto de "No disponible"."""
     if producto is None:
@@ -45,8 +50,8 @@ def _una_combinacion(
             )
         with col3:
             producto = comp.selector_producto(
-                "uno", grupo, tipicos["producto_por_grupo"][grupo],
-                etiqueta=True,
+                "uno", grupo, _productos(grupo),
+                tipicos["producto_por_grupo"][grupo], etiqueta=True,
             )
     with st.expander("**2. Mes a predecir**", expanded=True):
         mes = comp.selector_mes("uno", etiqueta=True)
@@ -102,7 +107,8 @@ def _quitar_par() -> None:
 def _fila(nombre: str, n: int) -> list:
     """Una fila de la matriz: título a la izquierda y una celda por par."""
     columnas = st.columns([1.4] + [2] * n)
-    columnas[0].markdown(f"**{nombre}**")
+    if nombre:  # "****" vacío se dibujaría como una línea horizontal
+        columnas[0].markdown(f"**{nombre}**")
     return columnas[1:]
 
 
@@ -138,7 +144,7 @@ def _varias_combinaciones(
             with celda:
                 grupo = pares[i]["grupo"]
                 pares[i]["producto"] = comp.selector_producto(
-                    f"par{i + 1}", grupo,
+                    f"par{i + 1}", grupo, _productos(grupo),
                     tipicos["producto_por_grupo"][grupo], False,
                 )
     with st.expander("**2. Mes a predecir**", expanded=True):
