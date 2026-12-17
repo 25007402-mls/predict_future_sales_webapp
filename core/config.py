@@ -43,6 +43,16 @@ MESES = [
     "agosto", "septiembre", "octubre", "noviembre", "diciembre",
 ]
 
+# ---------------------------------------------------------- predicción
+# Código explícito para "No disponible" en las listas: usar None en
+# st.selectbox se confunde con "sin selección". Se envía al API como null.
+CODIGO_NA = "NA"
+TEXTO_NA = "No disponible (producto nuevo, sin historial)"
+MIN_PARES, MAX_PARES = 1, 8  # pares en "Varias combinaciones"
+# Formatos de fecha: el API responde el primero; se muestra el segundo
+FORMATO_API = "%Y-%m-%d %H:%M:%S"
+FORMATO_PANTALLA = "%d/%m/%Y - %H:%M:%S"
+
 # ---------------------------------------------------------- colores
 VERDE = "#2E9E4F"  # botón "Predecir"
 VERDE_OSCURO = "#23803F"

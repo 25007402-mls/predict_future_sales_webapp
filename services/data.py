@@ -231,3 +231,96 @@ def tabla_detalle(ventas: pd.DataFrame) -> pd.DataFrame:
         "Unidades": resumen["unidades"],
         "Ingresos (₽)": resumen["ingresos"],
     })
+
+
+# ------------------------------------------------------------ predicción
+@st.cache_data
+def tiendas_prediccion() -> pd.DataFrame:
+    """Las 42 tiendas de test.csv: las vigentes que se pueden predecir."""
+    tiendas = cargar_tiendas()
+    return tiendas[tiendas["en_test"] == 1].reset_index(drop=True)
+
+
+@st.cache_data
+def productos_del_grupo(grupo: str) -> pd.DataFrame:
+    """Productos (item_id y etiqueta) de un grupo de categoría."""
+    productos = cargar_productos().merge(
+        cargar_categorias(), on="item_category_id"
+    )
+    del_grupo = productos[productos["grupo"] == grupo]
+    return del_grupo[["item_id", "etiqueta"]].reset_index(drop=True)
+
+
+@st.cache_data
+def valores_tipicos() -> dict:
+    """Combinación típica: el valor más frecuente de cada selector.
+
+    Returns:
+        {"tienda": shop_id, "grupo": grupo, "producto_por_grupo":
+        {grupo: item_id más frecuente de ese grupo}}.
+    """
+    ventas = cargar_ventas()
+    tiendas = set(tiendas_prediccion()["shop_id"])
+    en_test = ventas[ventas["shop_id"].isin(tiendas)]
+    return {
+        "tienda": int(en_test["shop_id"].mode().iloc[0]),
+        "grupo": str(ventas["grupo"].mode().iloc[0]),
+        "producto_por_grupo": {
+            grupo: int(filas["item_id"].mode().iloc[0])
+            for grupo, filas in ventas.groupby("grupo")
+        },
+    }
+
+
+def historial_par(tienda: int, producto: int | None, mes: int) -> dict:
+    """Historial que el modelo usa para un par (solo como referencia).
+
+    El pipeline calcula estos valores por su cuenta a partir de su
+    historial guardado; aquí se calculan igual desde data/ para que la
+    persona vea en qué se basa la predicción.
+
+    Args:
+        tienda: shop_id.
+        producto: item_id, o None si es "No disponible".
+        mes: date_block_num que se predice (34).
+
+    Returns:
+        lags: {mes anterior (texto): unidades del par}, ventas_producto:
+        unidades del producto en todas las tiendas el mes anterior,
+        precio: último precio promedio conocido del producto (o None) y
+        meses_desde_lanzamiento (o None si nunca se vendió).
+    """
+    ventas = cargar_ventas()
+    if producto is None:  # producto nuevo: no hay historial
+        del_producto = ventas.iloc[0:0]
+    else:
+        del_producto = ventas[ventas["item_id"] == producto]
+    del_par = del_producto[del_producto["shop_id"] == tienda]
+    # Unidades del par 1, 2, 3, 6 y 12 meses antes (los lags del modelo)
+    por_mes_par = del_par.groupby("date_block_num")["unidades"].sum()
+    lags = {
+        nombre_mes(mes - k): int(por_mes_par.get(mes - k, 0))
+        for k in (1, 2, 3, 6, 12)
+    }
+    anteriores = del_producto[del_producto["date_block_num"] < mes]
+    ventas_producto = int(
+        anteriores.loc[
+            anteriores["date_block_num"] == mes - 1, "unidades"
+        ].sum()
+    )
+    precio, lanzamiento = None, None
+    if not anteriores.empty:
+        ultimo = anteriores["date_block_num"].max()
+        # Promedio de los precios de las tiendas en el último mes vendido
+        precio = float(
+            anteriores.loc[
+                anteriores["date_block_num"] == ultimo, "precio"
+            ].mean()
+        )
+        lanzamiento = int(mes - anteriores["date_block_num"].min())
+    return {
+        "lags": lags,
+        "ventas_producto": ventas_producto,
+        "precio": precio,
+        "meses_desde_lanzamiento": lanzamiento,
+    }
