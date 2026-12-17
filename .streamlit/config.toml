@@ -1,0 +1,23 @@
+# Identidad visual: azul marino y gris, con tema claro y oscuro.
+# La persona elige el tema en el menú ⋮ > Settings de la app.
+
+[server]
+port = 8501
+
+[theme]
+font = "sans-serif"
+baseRadius = "medium"
+
+# Tema claro
+[theme.light]
+primaryColor = "#1F3A5F"              # azul marino: acentos y selección
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F4F8"  # gris muy claro: barra lateral
+textColor = "#1F2A37"
+
+# Tema oscuro
+[theme.dark]
+primaryColor = "#7FA7D9"              # azul claro, legible en fondo oscuro
+backgroundColor = "#0F1722"
+secondaryBackgroundColor = "#1B2533"
+textColor = "#E6EAF0"

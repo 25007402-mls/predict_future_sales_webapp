@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Entornos virtuales y secretos
+.venv/
+venv/
+env/
+.env
+.streamlit/secrets.toml
+
+# Datos originales de Kaggle (pesan demasiado; data/ solo lleva los
+# resúmenes que genera scripts/generar_datos.py)
+sales_train.csv
+
+# Editor y sistema operativo
+.vscode/
+.DS_Store
+Thumbs.db
